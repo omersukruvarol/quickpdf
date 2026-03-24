@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuickPDF — Fast, Free & Private PDF Tools</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Reset & Base ─────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0f0f23;
+      --surface:   #1a1a2e;
+      --surface2:  #16213e;
+      --border:    rgba(255,255,255,0.08);
+      --border-h:  rgba(102,126,234,0.5);
+      --text:      #e2e8f0;
+      --text-muted:#94a3b8;
+      --accent1:   #667eea;
+      --accent2:   #764ba2;
+      --accent3:   #f093fb;
+      --success:   #10b981;
+      --error:     #ef4444;
+      --radius:    16px;
+      --radius-sm: 10px;
+      --shadow:    0 8px 32px rgba(0,0,0,0.4);
+      --shadow-h:  0 16px 48px rgba(102,126,234,0.3);
+      --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Animated background ──────────────────────────────────────────── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 50% at 20% -20%, rgba(102,126,234,0.15) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 40% at 80% 110%, rgba(118,75,162,0.12) 0%, transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Hero ─────────────────────────────────────────────────────────── */
+    .hero {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 80px 24px 60px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(102,126,234,0.12);
+      border: 1px solid rgba(102,126,234,0.3);
+      border-radius: 100px;
+      padding: 6px 16px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #a78bfa;
+      letter-spacing: 0.03em;
+      margin-bottom: 28px;
+      animation: fadeInDown 0.6s ease both;
+    }
+
+    .hero-badge::before {
+      content: '';
+      width: 6px; height: 6px;
+      background: var(--success);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--success);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.6; transform: scale(1.4); }
+    }
+
+    .hero h1 {
+      font-size: clamp(52px, 9vw, 96px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      background: linear-gradient(135deg, #fff 20%, var(--accent1) 50%, var(--accent3) 80%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      background-size: 200% 200%;
+      animation: gradientShift 4s ease infinite, fadeInDown 0.7s ease both 0.1s;
+      margin-bottom: 18px;
+    }
+
+    @keyframes gradientShift {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+
+    .hero p {
+      font-size: clamp(16px, 2.5vw, 20px);
+      color: var(--text-muted);
+      font-weight: 400;
+      animation: fadeInDown 0.7s ease both 0.2s;
+      max-width: 480px;
+      margin: 0 auto 12px;
+    }
+
+    .hero-sub {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: rgba(148,163,184,0.7);
+      animation: fadeInDown 0.7s ease both 0.3s;
+    }
+
+    .hero-sub span { color: var(--success); font-weight: 500; }
+
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Grid ─────────────────────────────────────────────────────────── */
+    .grid-section {
+      position: relative;
+      z-index: 1;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px 80px;
+    }
+
+    .section-label {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent1);
+      margin-bottom: 40px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    @media (max-width: 900px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
+
+    /* ── Tool Card ────────────────────────────────────────────────────── */
+    .card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 24px;
+      cursor: pointer;
+      transition: var(--transition);
+      overflow: hidden;
+      animation: fadeInUp 0.5s ease both;
+    }
+
+    .card:nth-child(1) { animation-delay: 0.05s; }
+    .card:nth-child(2) { animation-delay: 0.10s; }
+    .card:nth-child(3) { animation-delay: 0.15s; }
+    .card:nth-child(4) { animation-delay: 0.20s; }
+    .card:nth-child(5) { animation-delay: 0.25s; }
+    .card:nth-child(6) { animation-delay: 0.30s; }
+    .card:nth-child(7) { animation-delay: 0.35s; }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, var(--accent1), var(--accent2));
+      opacity: 0;
+      transition: var(--transition);
+      border-radius: inherit;
+    }
+
+    .card::after {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      background: linear-gradient(135deg, var(--accent1), var(--accent2), var(--accent3));
+      border-radius: inherit;
+      z-index: -1;
+      opacity: 0;
+      transition: var(--transition);
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-h);
+      border-color: transparent;
+    }
+
+    .card:hover::before { opacity: 0.06; }
+    .card:hover::after  { opacity: 1; }
+
+    .card-icon {
+      font-size: 36px;
+      margin-bottom: 14px;
+      display: block;
+      filter: drop-shadow(0 0 12px rgba(102,126,234,0.4));
+      transition: var(--transition);
+    }
+
+    .card:hover .card-icon { transform: scale(1.15) rotate(-3deg); }
+
+    .card h3 {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: #fff;
+    }
+
+    .card p {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .card-arrow {
+      position: absolute;
+      top: 24px; right: 24px;
+      width: 32px; height: 32px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      transition: var(--transition);
+      color: var(--text-muted);
+    }
+
+    .card:hover .card-arrow {
+      background: linear-gradient(135deg, var(--accent1), var(--accent2));
+      color: #fff;
+      transform: translate(2px, -2px);
+    }
+
+    /* ── Modal ────────────────────────────────────────────────────────── */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      opacity: 0;
+      visibility: hidden;
+      transition: var(--transition);
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 40px;
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      position: relative;
+      transform: scale(0.92) translateY(24px);
+      transition: var(--transition);
+      box-shadow: 0 32px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.05);
+    }
+
+    .modal-overlay.open .modal {
+      transform: scale(1) translateY(0);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 28px;
+    }
+
+    .modal-title-wrap { display: flex; align-items: center; gap: 14px; }
+
+    .modal-icon {
+      font-size: 40px;
+      filter: drop-shadow(0 0 16px rgba(102,126,234,0.5));
+    }
+
+    .modal h2 {
+      font-size: 22px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+
+    .modal-desc { font-size: 13px; color: var(--text-muted); }
+
+    .modal-close {
+      width: 36px; height: 36px;
+      background: rgba(255,255,255,0.06);
+      border: none;
+      border-radius: 10px;
+      color: var(--text-muted);
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition);
+      flex-shrink: 0;
+    }
+
+    .modal-close:hover { background: rgba(239,68,68,0.2); color: #ef4444; }
+
+    /* ── Drop Zone ────────────────────────────────────────────────────── */
+    .dropzone {
+      border: 2px dashed rgba(102,126,234,0.35);
+      border-radius: var(--radius);
+      padding: 36px 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: var(--transition);
+      position: relative;
+      background: rgba(102,126,234,0.03);
+      animation: borderPulse 3s ease infinite;
+    }
+
+    @keyframes borderPulse {
+      0%, 100% { border-color: rgba(102,126,234,0.35); }
+      50%       { border-color: rgba(102,126,234,0.65); }
+    }
+
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--accent1);
+      background: rgba(102,126,234,0.08);
+      animation: none;
+    }
+
+    .dropzone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .dropzone-icon { font-size: 36px; margin-bottom: 10px; }
+
+    .dropzone-label {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .dropzone-sub { font-size: 12px; color: var(--text-muted); }
+
+    .file-list {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .file-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      background: rgba(255,255,255,0.04);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      color: var(--text);
+      animation: slideIn 0.2s ease;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(-10px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    .file-item-icon { color: var(--accent1); font-size: 16px; }
+    .file-item-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .file-item-size { color: var(--text-muted); font-size: 11px; }
+
+    /* ── Form Fields ──────────────────────────────────────────────────── */
+    .field { margin-top: 18px; }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .field input[type="text"],
+    .field input[type="password"],
+    .field input[type="number"] {
+      width: 100%;
+      padding: 11px 16px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: var(--transition);
+    }
+
+    .field input:focus {
+      border-color: var(--accent1);
+      background: rgba(102,126,234,0.08);
+      box-shadow: 0 0 0 3px rgba(102,126,234,0.15);
+    }
+
+    .field .hint {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    /* ── Action Button ────────────────────────────────────────────────── */
+    .btn-primary {
+      width: 100%;
+      margin-top: 24px;
+      padding: 14px 28px;
+      background: linear-gradient(135deg, var(--accent1), var(--accent2));
+      border: none;
+      border-radius: var(--radius-sm);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+      letter-spacing: 0.01em;
+    }
+
+    .btn-primary::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, var(--accent3), var(--accent1));
+      opacity: 0;
+      transition: var(--transition);
+    }
+
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(102,126,234,0.45); }
+    .btn-primary:hover::before { opacity: 1; }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    .btn-primary span { position: relative; z-index: 1; }
+
+    /* ── Progress ─────────────────────────────────────────────────────── */
+    .progress-wrap {
+      margin-top: 20px;
+      display: none;
+    }
+
+    .progress-wrap.visible { display: block; }
+
+    .progress-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .progress-bar-bg {
+      height: 6px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 100px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent1), var(--accent3));
+      border-radius: 100px;
+      width: 0%;
+      transition: width 0.3s ease;
+      box-shadow: 0 0 8px rgba(102,126,234,0.6);
+    }
+
+    .progress-bar.indeterminate {
+      width: 40% !important;
+      animation: progressSlide 1.4s ease infinite;
+    }
+
+    @keyframes progressSlide {
+      0%   { transform: translateX(-200%); }
+      100% { transform: translateX(400%); }
+    }
+
+    /* ── Download Result ──────────────────────────────────────────────── */
+    .result-area {
+      margin-top: 20px;
+      display: none;
+      padding: 18px;
+      background: rgba(16,185,129,0.08);
+      border: 1px solid rgba(16,185,129,0.3);
+      border-radius: var(--radius-sm);
+      animation: slideIn 0.3s ease;
+    }
+
+    .result-area.visible { display: block; }
+
+    .result-area h4 {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--success);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-download {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      background: var(--success);
+      border: none;
+      border-radius: 8px;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: var(--transition);
+      text-decoration: none;
+    }
+
+    .btn-download:hover { background: #059669; transform: translateY(-1px); box-shadow: 0 4px 16px rgba(16,185,129,0.3); }
+
+    /* ── Toast ────────────────────────────────────────────────────────── */
+    #toast-container {
+      position: fixed;
+      bottom: 32px;
+      right: 32px;
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .toast {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 20px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 500;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+      animation: toastIn 0.35s cubic-bezier(0.34,1.56,0.64,1) both;
+      pointer-events: all;
+      max-width: 360px;
+    }
+
+    .toast.success {
+      background: rgba(16,185,129,0.15);
+      border: 1px solid rgba(16,185,129,0.4);
+      color: #6ee7b7;
+    }
+
+    .toast.error {
+      background: rgba(239,68,68,0.15);
+      border: 1px solid rgba(239,68,68,0.4);
+      color: #fca5a5;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateX(40px) scale(0.9); }
+      to   { opacity: 1; transform: translateX(0) scale(1); }
+    }
+
+    @keyframes toastOut {
+      from { opacity: 1; transform: translateX(0) scale(1); }
+      to   { opacity: 0; transform: translateX(40px) scale(0.9); }
+    }
+
+    /* ── Footer ───────────────────────────────────────────────────────── */
+    footer {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 32px 24px;
+      border-top: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    footer strong {
+      background: linear-gradient(135deg, var(--accent1), var(--accent3));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* ── Scrollbar ────────────────────────────────────────────────────── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.22); }
+  </style>
+</head>
+<body>
+
+<!-- Hero ──────────────────────────────────────────────────────────────── -->
+<header class="hero">
+  <div class="hero-badge">100% Local Processing &nbsp;•&nbsp; No file uploads to servers</div>
+  <h1>QuickPDF</h1>
+  <p>Fast, free &amp; private PDF tools. Everything runs locally in your browser.</p>
+  <div class="hero-sub">
+    <span>✦</span> Zero tracking &nbsp;·&nbsp; Zero ads &nbsp;·&nbsp; Zero nonsense
+  </div>
+</header>
+
+<!-- Tool Grid ─────────────────────────────────────────────────────────── -->
+<main class="grid-section">
+  <p class="section-label">Choose a tool to get started</p>
+  <div class="grid" id="tool-grid"></div>
+</main>
+
+<!-- Footer ────────────────────────────────────────────────────────────── -->
+<footer>
+  <strong>QuickPDF</strong> &nbsp;— built with FastAPI &amp; love &nbsp;·&nbsp; All processing happens on your machine
+</footer>
+
+<!-- Modal ─────────────────────────────────────────────────────────────── -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModalOnBackdrop(event)">
+  <div class="modal" id="modal-content"></div>
+</div>
+
+<!-- Toast Container ───────────────────────────────────────────────────── -->
+<div id="toast-container"></div>
+
+<script>
+  // ── Tool Definitions ─────────────────────────────────────────────────
+  const TOOLS = [
+    {
+      id: 'merge',
+      icon: '🔗',
+      title: 'Merge PDFs',
+      desc: 'Combine multiple PDFs into one seamless document',
+      endpoint: '/api/merge',
+      multi: true,
+      accept: '.pdf',
+      fields: [],
+      buildForm: buildMergeForm,
+    },
+    {
+      id: 'split',
+      icon: '✂️',
+      title: 'Split PDF',
+      desc: 'Extract specific pages or ranges from a PDF',
+      endpoint: '/api/split',
+      multi: false,
+      accept: '.pdf',
+      fields: [{ name:'ranges', label:'Page ranges', type:'text', placeholder:'e.g. 1-3, 5, 7-9', hint:'Separate ranges with commas' }],
+      buildForm: buildSplitForm,
+    },
+    {
+      id: 'compress',
+      icon: '🗜️',
+      title: 'Compress PDF',
+      desc: 'Reduce file size without sacrificing quality',
+      endpoint: '/api/compress',
+      multi: false,
+      accept: '.pdf',
+      fields: [],
+      buildForm: buildCompressForm,
+    },
+    {
+      id: 'pdf-to-images',
+      icon: '🖼️',
+      title: 'PDF to Images',
+      desc: 'Convert every page to a crisp PNG image',
+      endpoint: '/api/pdf-to-images',
+      multi: false,
+      accept: '.pdf',
+      fields: [{ name:'dpi', label:'Resolution (DPI)', type:'number', placeholder:'150', hint:'Higher DPI = better quality, larger files' }],
+      buildForm: buildPdfToImagesForm,
+    },
+    {
+      id: 'images-to-pdf',
+      icon: '📑',
+      title: 'Images to PDF',
+      desc: 'Combine multiple images into a single PDF',
+      endpoint: '/api/images-to-pdf',
+      multi: true,
+      accept: 'image/*',
+      fields: [],
+      buildForm: buildImagesToPdfForm,
+    },
+    {
+      id: 'watermark',
+      icon: '💧',
+      title: 'Watermark',
+      desc: 'Stamp a text watermark on every page',
+      endpoint: '/api/watermark',
+      multi: false,
+      accept: '.pdf',
+      fields: [
+        { name:'text', label:'Watermark text', type:'text', placeholder:'CONFIDENTIAL', hint:'' },
+        { name:'font_size', label:'Font size', type:'number', placeholder:'48', hint:'' },
+      ],
+      buildForm: buildWatermarkForm,
+    },
+    {
+      id: 'encrypt',
+      icon: '🔐',
+      title: 'Encrypt / Decrypt',
+      desc: 'Password-protect or unlock your PDFs',
+      endpoint: null, // handled specially
+      multi: false,
+      accept: '.pdf',
+      fields: [],
+      buildForm: buildEncryptForm,
+    },
+  ];
+
+  // ── Render Grid ──────────────────────────────────────────────────────
+  const grid = document.getElementById('tool-grid');
+  TOOLS.forEach(tool => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <span class="card-icon">${tool.icon}</span>
+      <div class="card-arrow">→</div>
+      <h3>${tool.title}</h3>
+      <p>${tool.desc}</p>
+    `;
+    card.addEventListener('click', () => openModal(tool));
+    grid.appendChild(card);
+  });
+
+  // ── Modal ────────────────────────────────────────────────────────────
+  function openModal(tool) {
+    const overlay = document.getElementById('modal-overlay');
+    const content = document.getElementById('modal-content');
+    content.innerHTML = tool.buildForm(tool);
+    overlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    attachDropzone(content, tool);
+    attachFormLogic(content, tool);
+  }
+
+  function closeModal() {
+    document.getElementById('modal-overlay').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  function closeModalOnBackdrop(e) {
+    if (e.target === document.getElementById('modal-overlay')) closeModal();
+  }
+
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+  // ── Generic Form Builder ─────────────────────────────────────────────
+  function baseModal(tool, extraFields = '', multiHint = '') {
+    const accept = tool.accept || '.pdf';
+    const multi = tool.multi ? 'multiple' : '';
+    return `
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <span class="modal-icon">${tool.icon}</span>
+          <div>
+            <h2>${tool.title}</h2>
+            <p class="modal-desc">${tool.desc}</p>
+          </div>
+        </div>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+
+      <div class="dropzone" id="dropzone">
+        <input type="file" id="file-input" accept="${accept}" ${multi} />
+        <div class="dropzone-icon">📂</div>
+        <div class="dropzone-label">Drop files here or click to browse</div>
+        <div class="dropzone-sub">${multiHint || (tool.multi ? 'Select multiple files' : 'Select one file')}</div>
+      </div>
+      <div class="file-list" id="file-list"></div>
+
+      ${extraFields}
+
+      <button class="btn-primary" id="action-btn" disabled>
+        <span>Process File${tool.multi ? 's' : ''}</span>
+      </button>
+
+      <div class="progress-wrap" id="progress-wrap">
+        <div class="progress-label"><span>Processing…</span><span id="pct">0%</span></div>
+        <div class="progress-bar-bg"><div class="progress-bar indeterminate" id="progress-bar"></div></div>
+      </div>
+
+      <div class="result-area" id="result-area">
+        <h4>✅ Done! Your file is ready</h4>
+        <a class="btn-download" id="download-link" href="#" download>⬇ Download</a>
+      </div>
+    `;
+  }
+
+  function buildMergeForm(t)        { return baseModal(t, '', 'Select 2+ PDF files'); }
+  function buildSplitForm(t)        {
+    return baseModal(t, `
+      <div class="field">
+        <label>Page ranges</label>
+        <input type="text" id="field-ranges" placeholder="e.g. 1-3, 5, 7-9" />
+        <p class="hint">Separate multiple ranges with commas</p>
+      </div>
+    `);
+  }
+  function buildCompressForm(t)     { return baseModal(t); }
+  function buildPdfToImagesForm(t)  {
+    return baseModal(t, `
+      <div class="field">
+        <label>Resolution (DPI)</label>
+        <input type="number" id="field-dpi" placeholder="150" min="72" max="600" />
+        <p class="hint">72–600 DPI. Default 150 is fine for most uses.</p>
+      </div>
+    `);
+  }
+  function buildImagesToPdfForm(t)  { return baseModal(t, '', 'Select image files in order'); }
+  function buildWatermarkForm(t)    {
+    return baseModal(t, `
+      <div class="field">
+        <label>Watermark text</label>
+        <input type="text" id="field-text" placeholder="CONFIDENTIAL" />
+      </div>
+      <div class="field">
+        <label>Font size</label>
+        <input type="number" id="field-font_size" placeholder="48" min="12" max="200" />
+      </div>
+    `);
+  }
+  function buildEncryptForm(t) {
+    // Custom modal for encrypt/decrypt toggle
+    return `
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <span class="modal-icon">${t.icon}</span>
+          <div>
+            <h2>${t.title}</h2>
+            <p class="modal-desc">${t.desc}</p>
+          </div>
+        </div>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+
+      <div style="display:flex;gap:10px;margin-bottom:20px;">
+        <button id="tab-encrypt" onclick="setEncryptTab('encrypt')" style="flex:1;padding:10px;background:linear-gradient(135deg,#667eea,#764ba2);border:none;border-radius:8px;color:#fff;font-weight:700;font-family:inherit;cursor:pointer;font-size:14px;">🔒 Encrypt</button>
+        <button id="tab-decrypt" onclick="setEncryptTab('decrypt')" style="flex:1;padding:10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:#94a3b8;font-weight:600;font-family:inherit;cursor:pointer;font-size:14px;">🔓 Decrypt</button>
+      </div>
+
+      <div class="dropzone" id="dropzone">
+        <input type="file" id="file-input" accept=".pdf" />
+        <div class="dropzone-icon">📂</div>
+        <div class="dropzone-label">Drop PDF here or click to browse</div>
+        <div class="dropzone-sub">Select one file</div>
+      </div>
+      <div class="file-list" id="file-list"></div>
+
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="field-password" placeholder="Enter password" />
+      </div>
+
+      <button class="btn-primary" id="action-btn" disabled>
+        <span id="action-label">🔒 Encrypt PDF</span>
+      </button>
+
+      <div class="progress-wrap" id="progress-wrap">
+        <div class="progress-label"><span>Processing…</span></div>
+        <div class="progress-bar-bg"><div class="progress-bar indeterminate" id="progress-bar"></div></div>
+      </div>
+
+      <div class="result-area" id="result-area">
+        <h4>✅ Done! Your file is ready</h4>
+        <a class="btn-download" id="download-link" href="#" download>⬇ Download</a>
+      </div>
+    `;
+  }
+
+  // ── Dropzone Logic ───────────────────────────────────────────────────
+  function attachDropzone(root, tool) {
+    const dz = root.querySelector('#dropzone');
+    const fi = root.querySelector('#file-input');
+    const fl = root.querySelector('#file-list');
+    const btn = root.querySelector('#action-btn');
+
+    const update = () => {
+      renderFileList(fl, fi.files);
+      btn.disabled = fi.files.length === 0;
+    };
+
+    fi.addEventListener('change', update);
+
+    dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('dragover'); });
+    dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+    dz.addEventListener('drop', e => {
+      e.preventDefault();
+      dz.classList.remove('dragover');
+      const dt = new DataTransfer();
+      [...e.dataTransfer.files].forEach(f => dt.items.add(f));
+      fi.files = dt.files;
+      update();
+    });
+  }
+
+  function renderFileList(container, files) {
+    container.innerHTML = '';
+    [...files].forEach(f => {
+      const el = document.createElement('div');
+      el.className = 'file-item';
+      const icon = f.type === 'application/pdf' ? '📄' : '🖼️';
+      el.innerHTML = `
+        <span class="file-item-icon">${icon}</span>
+        <span class="file-item-name">${f.name}</span>
+        <span class="file-item-size">${fmtSize(f.size)}</span>
+      `;
+      container.appendChild(el);
+    });
+  }
+
+  function fmtSize(b) {
+    if (b < 1024) return b + ' B';
+    if (b < 1024*1024) return (b/1024).toFixed(1) + ' KB';
+    return (b/(1024*1024)).toFixed(1) + ' MB';
+  }
+
+  // ── Form Submit Logic ────────────────────────────────────────────────
+  function attachFormLogic(root, tool) {
+    const btn = root.querySelector('#action-btn');
+    if (!btn) return;
+
+    if (tool.id === 'encrypt') {
+      window._encryptMode = 'encrypt';
+      btn.addEventListener('click', () => submitEncrypt(root));
+    } else {
+      btn.addEventListener('click', () => submitTool(root, tool));
+    }
+  }
+
+  async function submitTool(root, tool) {
+    const fi = root.querySelector('#file-input');
+    if (!fi.files.length) return;
+
+    const formData = new FormData();
+
+    if (tool.multi) {
+      [...fi.files].forEach(f => formData.append('files', f));
+    } else {
+      formData.append('file', fi.files[0]);
+    }
+
+    // Gather extra fields
+    root.querySelectorAll('[id^="field-"]').forEach(el => {
+      const key = el.id.replace('field-', '');
+      if (el.value) formData.append(key, el.value);
+    });
+
+    await doFetch(tool.endpoint, formData, root, tool.title.toLowerCase().replace(/\s+/g, '_') + '.pdf');
+  }
+
+  // Encrypt/Decrypt special handler
+  window.setEncryptTab = function(mode) {
+    window._encryptMode = mode;
+    const eBtn = document.getElementById('tab-encrypt');
+    const dBtn = document.getElementById('tab-decrypt');
+    const lbl  = document.getElementById('action-label');
+    if (mode === 'encrypt') {
+      eBtn.style.background = 'linear-gradient(135deg,#667eea,#764ba2)';
+      eBtn.style.color = '#fff'; eBtn.style.border = 'none';
+      dBtn.style.background = 'rgba(255,255,255,0.06)';
+      dBtn.style.color = '#94a3b8'; dBtn.style.border = '1px solid rgba(255,255,255,0.1)';
+      lbl.textContent = '🔒 Encrypt PDF';
+    } else {
+      dBtn.style.background = 'linear-gradient(135deg,#667eea,#764ba2)';
+      dBtn.style.color = '#fff'; dBtn.style.border = 'none';
+      eBtn.style.background = 'rgba(255,255,255,0.06)';
+      eBtn.style.color = '#94a3b8'; eBtn.style.border = '1px solid rgba(255,255,255,0.1)';
+      lbl.textContent = '🔓 Decrypt PDF';
+    }
+  };
+
+  async function submitEncrypt(root) {
+    const fi = root.querySelector('#file-input');
+    const pw = root.querySelector('#field-password');
+    if (!fi.files.length || !pw.value) { showToast('Please select a file and enter a password', 'error'); return; }
+
+    const formData = new FormData();
+    formData.append('file', fi.files[0]);
+    formData.append('password', pw.value);
+
+    const mode = window._encryptMode || 'encrypt';
+    const endpoint = mode === 'encrypt' ? '/api/encrypt' : '/api/decrypt';
+    await doFetch(endpoint, formData, root, mode + 'd.pdf');
+  }
+
+  // ── Core Fetch ───────────────────────────────────────────────────────
+  async function doFetch(endpoint, formData, root, defaultFilename) {
+    const btn     = root.querySelector('#action-btn');
+    const progWrap= root.querySelector('#progress-wrap');
+    const progBar = root.querySelector('#progress-bar');
+    const result  = root.querySelector('#result-area');
+    const dlLink  = root.querySelector('#download-link');
+
+    btn.disabled = true;
+    result.classList.remove('visible');
+    progWrap.classList.add('visible');
+    progBar.classList.add('indeterminate');
+
+    try {
+      const res = await fetch(endpoint, { method: 'POST', body: formData });
+
+      if (!res.ok) {
+        let msg = 'Processing failed';
+        try { const j = await res.json(); msg = j.detail || msg; } catch {}
+        throw new Error(msg);
+      }
+
+      // Determine filename from Content-Disposition header
+      const cd = res.headers.get('Content-Disposition') || '';
+      const match = cd.match(/filename="?([^";\n]+)"?/);
+      const filename = match ? match[1] : defaultFilename;
+
+      const blob = await res.blob();
+      const url  = URL.createObjectURL(blob);
+
+      dlLink.href = url;
+      dlLink.download = filename;
+
+      progBar.classList.remove('indeterminate');
+      progBar.style.width = '100%';
+
+      setTimeout(() => {
+        progWrap.classList.remove('visible');
+        progBar.style.width = '0%';
+        result.classList.add('visible');
+        showToast('File processed successfully!', 'success');
+      }, 400);
+
+    } catch (err) {
+      progWrap.classList.remove('visible');
+      progBar.style.width = '0%';
+      showToast(err.message, 'error');
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  // ── Toast ────────────────────────────────────────────────────────────
+  function showToast(msg, type = 'success') {
+    const container = document.getElementById('toast-container');
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    toast.innerHTML = (type === 'success' ? '✅' : '❌') + ' ' + msg;
+    container.appendChild(toast);
+    setTimeout(() => {
+      toast.style.animation = 'toastOut 0.3s ease forwards';
+      toast.addEventListener('animationend', () => toast.remove());
+    }, 3500);
+  }
+</script>
+</body>
+</html>

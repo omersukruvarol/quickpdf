@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+python-multipart
+PyPDF2
+Pillow
+reportlab
+PyMuPDF
+aiofiles
